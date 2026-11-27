@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ebs-fusion-migration
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: db-migration-secrets
+  namespace: ebs-fusion-migration
+type: Opaque
+stringData:
+  SOURCE_DSN: "postgresql://ebs_ro_user:REPLACE_BY_CLIENT@ebs-source-db.internal:5432/ebs_source"
+  TARGET_DSN: "postgresql://archive_rw_user:REPLACE_BY_CLIENT@target-archive-db.internal:5432/fusion_archive"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: migration-validator
+  namespace: ebs-fusion-migration
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: migration-validator
+  template:
+    metadata:
+      labels:
+        app: migration-validator
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: migration-validator
+          image: client-private-registry.internal/ebs-fusion-validator:1.0.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: CLIENT_NAME
+              value: "Canadian Enterprise Client"
+            - name: DEPLOYMENT_MODE
+              value: "Client-Hosted Kubernetes (Zero Vendor Access)"
+            - name: APP_HOST
+              value: "0.0.0.0"
+            - name: APP_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: db-migration-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: migration-validator-svc
+  namespace: ebs-fusion-migration
+spec:
+  type: ClusterIP
+  selector:
+    app: migration-validator
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: zero-external-egress
+  namespace: ebs-fusion-migration
+spec:
+  podSelector:
+    matchLabels:
+      app: migration-validator
+  policyTypes:
+    - Egress
+  egress:
+    # Allow only internal VPC DB CIDR / DNS; block all public internet egress
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+      ports:
+        - protocol: TCP
+          port: 5432
+        - protocol: TCP
+          port: 1521
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

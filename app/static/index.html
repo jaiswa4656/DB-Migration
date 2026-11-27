@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oracle EBS to Fusion Cloud — Client-Hosted Migration Accelerator</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --panel-alt: #16223b;
+      --border: #243454;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #172554);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .security-pill {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    button.btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.btn.secondary { background: var(--panel-alt); border: 1px solid var(--border); color: var(--text); }
+    button.btn.success { background: #15803d; }
+    input, select {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .b-map { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .b-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .b-err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    pre {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Oracle EBS &rarr; Fusion Cloud Migration &amp; Validation Accelerator</h1>
+      <p id="env-subtitle">Client-Hosted Air-Gapped Runner &bull; 1,500+ Tables &bull; Zero Vendor Prod Access</p>
+    </div>
+    <div class="security-pill">ZERO VENDOR PROD ACCESS &bull; PII MASKED &bull; CLIENT VPC</div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('overview', this)">1. Architecture &amp; Proven Stack</button>
+      <button class="tab-btn" onclick="showTab('migration', this)">2. 1,500+ Table Migration &amp; Validation</button>
+      <button class="tab-btn" onclick="showTab('config', this)">3. Pre/Post Config Comparison</button>
+      <button class="tab-btn" onclick="showTab('fbdi', this)">4. FBDI &amp; Zero-PII Audit Export</button>
+    </div>
+
+    <section id="tab-overview" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Catalog Scope</div>
+          <div class="kpi-value" id="kpi-tables">1,520</div>
+          <div class="kpi-sub">Oracle EBS tables across 13 modules</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Migration Parity</div>
+          <div class="kpi-value" id="kpi-pass-rate">--</div>
+          <div class="kpi-sub" id="kpi-rows-sub">Row count, checksum &amp; ledger totals</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Config Comparison</div>
+          <div class="kpi-value" id="kpi-cfg-parity">--</div>
+          <div class="kpi-sub">Pre-EBS vs Post-Fusion FSM setups</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Security Boundary</div>
+          <div class="kpi-value" style="color: var(--green);">Air-Gapped</div>
+          <div class="kpi-sub">Runs inside client VPC / on-prem K8s</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3>Two-Track Proven Migration Architecture</h3>
+          <pre>Track 1: Fusion Cloud SaaS (Active Configs &amp; Open Txns)
+  Oracle EBS R12 ──&gt; FSM Setup Packages ──&gt; Fusion Cloud Setup
+                 ──&gt; Validated FBDI/HDL ──&gt; UCM + ESS Import
+
+Track 2: 1,500+ Legacy Tables (History &amp; CRA Audit)
+  Oracle EBS DB  ──&gt; Ora2Pg / Data Pump / Parallel Workers
+                 ──&gt; Client Archive DB (OCI ADW / Postgres)
+                 ──&gt; Automated Checksum &amp; Balance Reconciler</pre>
+        </div>
+        <div class="card">
+          <h3>Cost-Effective Ready-Made Tooling Options</h3>
+          <table>
+            <thead><tr><th>Option</th><th>Best For</th><th>Vendor Access Needed?</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Hybrid Open-Source + Native Oracle</strong><br><span style="color:var(--muted)">FSM + FBDI + Ora2Pg/Data Pump + Container Validator</span></td>
+                <td>Lowest software cost ($0 extra licenses), strict client-hosted control</td>
+                <td><span class="badge b-ok">NO</span></td>
+              </tr>
+              <tr>
+                <td><strong>ConfigSnapshot</strong></td>
+                <td>Deep EBS vs Fusion config diff &amp; SoD audit (installed locally)</td>
+                <td><span class="badge b-ok">NO</span></td>
+              </tr>
+              <tr>
+                <td><strong>ChainSys (dataZap) / eAppSys</strong></td>
+                <td>Commercial bulk FBDI/HDL orchestration with pre-built templates</td>
+                <td><span class="badge b-map">Client-VPC Option</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-migration" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn" onclick="runMigration(false)">Run 1,520-Table Parallel Migration</button>
+          <button class="btn success" onclick="runMigration(true)">Auto-Reconcile &amp; Retry Failed Batch</button>
+          <input id="tbl-search" type="text" placeholder="Filter table name (e.g. AP_INVOICES)" oninput="loadTables()" />
+          <select id="tbl-status" onchange="loadTables()">
+            <option value="">All Statuses</option>
+            <option value="MISMATCH">MISMATCH</option>
+            <option value="DRIFT">DRIFT</option>
+            <option value="FAILED">FAILED</option>
+            <option value="VALIDATED">VALIDATED</option>
+          </select>
+        </div>
+        <div id="mig-banner" style="font-size:13px;color:var(--muted);margin-bottom:10px;"></div>
+        <div class="two-col" style="margin-bottom:14px;">
+          <div>
+            <h4 style="margin:6px 0;">Module Breakdown</h4>
+            <table>
+              <thead><tr><th>Module</th><th>Tables</th><th>Validated</th><th>Issues</th></tr></thead>
+              <tbody id="module-tbody"></tbody>
+            </table>
+          </div>
+          <div>
+            <h4 style="margin:6px 0;">Dependency Tiers</h4>
+            <table>
+              <thead><tr><th>Execution Tier</th><th>Tables</th><th>Validated</th></tr></thead>
+              <tbody id="tier-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <h4 style="margin:8px 0;">Table-Level Reconciliation Sample (Discrepancies Surfaced First)</h4>
+        <table>
+          <thead>
+            <tr>
+              <th>Table Name</th><th>Module</th><th>Tier</th>
+              <th>Source Rows</th><th>Target Rows</th><th>Checksum Match</th><th>Status</th><th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="tables-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-config" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn" onclick="loadConfigs(false)">Compare Pre-EBS vs Post-Fusion FSM</button>
+          <button class="btn success" onclick="loadConfigs(true)">Simulate FSM Hotfix &amp; Re-Verify</button>
+          <span id="cfg-banner" style="font-size:13px;color:var(--muted);"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Domain</th><th>Key</th><th>Pre-Migration EBS</th><th>Post-Migration Fusion</th><th>Status</th><th>Action / Remediation</th>
+            </tr>
+          </thead>
+          <tbody id="cfg-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-fbdi" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <button class="btn" onclick="window.location='/api/fbdi/download'">Download Fusion FBDI ZIP</button>
+          <button class="btn secondary" onclick="window.location='/api/audit/export?format=html'">Download Zero-PII HTML Audit Report</button>
+          <button class="btn secondary" onclick="window.open('/api/audit/export?format=json', '_blank')">View Masked JSON Audit</button>
+        </div>
+        <div id="fbdi-summary" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+        <h4>FBDI Ready Batch Preview (PII Masked in Vendor Reports)</h4>
+        <table>
+          <thead><tr><th>Invoice #</th><th>Vendor</th><th>Masked TIN</th><th>Amount (CAD)</th><th>Tax Code</th><th>Terms</th></tr></thead>
+          <tbody id="fbdi-ready-tbody"></tbody>
+        </table>
+        <h4 style="margin-top:16px;">Quarantined Pre-Load Exceptions</h4>
+        <table>
+          <thead><tr><th>Invoice #</th><th>Field</th><th>Value</th><th>Validation Message</th></tr></thead>
+          <tbody id="fbdi-err-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function badge(status) {
+      if (status === 'VALIDATED' || status === 'MATCHED') return `<span class="badge b-ok">${status}</span>`;
+      if (status === 'MAPPED') return `<span class="badge b-map">${status}</span>`;
+      if (status === 'DRIFT') return `<span class="badge b-warn">${status}</span>`;
+      return `<span class="badge b-err">${status}</span>`;
+    }
+
+    async function runMigration(reconcile) {
+      const res = await fetch(`/api/migrate/run?reconcile=${reconcile}`, { method: 'POST' });
+      const data = await res.json();
+      renderMigrationSummary(data);
+      await loadTables();
+    }
+
+    function renderMigrationSummary(data) {
+      document.getElementById('kpi-tables').textContent = data.total_tables.toLocaleString();
+      document.getElementById('kpi-pass-rate').textContent = `${data.pass_rate_pct}%`;
+      document.getElementById('kpi-rows-sub').textContent =
+        `${data.total_target_rows.toLocaleString()} / ${data.total_source_rows.toLocaleString()} rows | Delta: ${data.row_delta}`;
+      document.getElementById('mig-banner').innerHTML =
+        `Executed <strong>${data.total_tables}</strong> tables in <strong>${data.duration_seconds}s</strong> using <strong>${data.workers}</strong> parallel workers. ` +
+        `Validated: <strong>${data.status_counts.VALIDATED}</strong> | Mismatch: <strong>${data.status_counts.MISMATCH}</strong> | ` +
+        `Drift: <strong>${data.status_counts.DRIFT}</strong> | Failed: <strong>${data.status_counts.FAILED}</strong> | ` +
+        `Financial Delta: <strong>$${data.amount_delta.toLocaleString()} CAD</strong>`;
+
+      document.getElementById('module-tbody').innerHTML = data.modules.slice(0, 7).map(m =>
+        `<tr><td><strong>${m.module}</strong> (${m.module_name})</td><td>${m.tables}</td><td>${m.validated}</td><td>${m.issues}</td></tr>`
+      ).join('');
+      document.getElementById('tier-tbody').innerHTML = data.tiers.map(t =>
+        `<tr><td>${t.tier_label}</td><td>${t.tables}</td><td>${t.validated}</td></tr>`
+      ).join('');
+    }
+
+    async function loadTables() {
+      const q = encodeURIComponent(document.getElementById('tbl-search').value || '');
+      const st = encodeURIComponent(document.getElementById('tbl-status').value || '');
+      const res = await fetch(`/api/migrate/tables?search=${q}&status=${st}&limit=25`);
+      const data = await res.json();
+      document.getElementById('tables-tbody').innerHTML = data.tables.map(r => {
+        const hashOk = r.source_checksum === r.target_checksum ? 'MATCH' : 'DIFF';
+        return `<tr>
+          <td><code>${r.table_name}</code></td>
+          <td>${r.module}</td>
+          <td>T${r.tier}</td>
+          <td>${r.source_rows.toLocaleString()}</td>
+          <td>${r.target_rows.toLocaleString()}</td>
+          <td>${hashOk}</td>
+          <td>${badge(r.status)}</td>
+          <td>${r.detail}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function loadConfigs(remediate) {
+      const res = await fetch(`/api/config/compare?remediate=${remediate}`);
+      const data = await res.json();
+      document.getElementById('kpi-cfg-parity').textContent = `${data.parity_pct}%`;
+      document.getElementById('cfg-banner').textContent =
+        `${data.passed}/${data.total_configs} configs verified (${data.parity_pct}%)`;
+      document.getElementById('cfg-tbody').innerHTML = data.items.map(i => `
+        <tr>
+          <td><code>${i.id}</code></td>
+          <td>${i.domain}</td>
+          <td><strong>${i.key}</strong></td>
+          <td>${i.ebs_value}</td>
+          <td>${i.fusion_value}</td>
+          <td>${badge(i.status)}</td>
+          <td>${i.remediation}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadFbdi() {
+      const res = await fetch('/api/fbdi/preview');
+      const data = await res.json();
+      document.getElementById('fbdi-summary').innerHTML =
+        `Package: <strong>${data.package_name}</strong> (${data.zip_size_bytes} bytes) | ` +
+        `ESS Job: <code>${data.ess_job}</code> | Ready: <strong>${data.fbdi_ready_count}</strong> | Quarantined: <strong>${data.quarantined_count}</strong>`;
+      document.getElementById('fbdi-ready-tbody').innerHTML = data.preview_rows.map(r => `
+        <tr>
+          <td><code>${r.invoice_num}</code></td><td>${r.vendor_name}</td>
+          <td><code>${r.vendor_tin_masked}</code></td><td>$${r.amount_cad.toLocaleString()}</td>
+          <td>${r.tax_code}</td><td>${r.terms}</td>
+        </tr>
+      `).join('');
+      document.getElementById('fbdi-err-tbody').innerHTML = data.validation_errors.map(e => `
+        <tr>
+          <td><code>${e.invoice_num}</code></td><td>${e.field}</td><td>${e.value}</td><td>${e.error}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function boot() {
+      const health = await (await fetch('/api/health')).json();
+      document.getElementById('env-subtitle').textContent =
+        `${health.client_name} • ${health.deployment_mode} • Vendor Prod Access: ${health.vendor_prod_access}`;
+      const mig = await (await fetch('/api/migrate/summary')).json();
+      renderMigrationSummary(mig);
+      await loadTables();
+      await loadConfigs(false);
+      await loadFbdi();
+    }
+    boot();
+  </script>
+</body>
+</html>

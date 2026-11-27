@@ -1,0 +1,43 @@
+services:
+  ebs-source-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ebs_source
+      POSTGRES_USER: ebs_ro_user
+      POSTGRES_PASSWORD: ${EBS_DB_PASSWORD:-demo_only_change_in_prod}
+    networks:
+      - airgapped-client-net
+
+  target-archive-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fusion_archive
+      POSTGRES_USER: archive_rw_user
+      POSTGRES_PASSWORD: ${TARGET_DB_PASSWORD:-demo_only_change_in_prod}
+    networks:
+      - airgapped-client-net
+
+  migration-validator:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      CLIENT_NAME: ${CLIENT_NAME:-Canadian Enterprise Client}
+      DEPLOYMENT_MODE: Client-Hosted Air-Gapped Container
+      DB_BACKEND: postgres
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8080
+      DEMO_TOTAL_TABLES: 1520
+      MIGRATION_WORKERS: 16
+      SOURCE_DSN: postgresql://ebs_ro_user:${EBS_DB_PASSWORD:-demo_only_change_in_prod}@ebs-source-db:5432/ebs_source
+      TARGET_DSN: postgresql://archive_rw_user:${TARGET_DB_PASSWORD:-demo_only_change_in_prod}@target-archive-db:5432/fusion_archive
+    depends_on:
+      - ebs-source-db
+      - target-archive-db
+    networks:
+      - airgapped-client-net
+
+networks:
+  airgapped-client-net:
+    driver: bridge
+    internal: true  # Proves zero external internet egress from migration containers
