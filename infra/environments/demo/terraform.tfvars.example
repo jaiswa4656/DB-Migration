@@ -1,0 +1,7 @@
+name_prefix             = "ebsfusiondemo"
+location                = "canadacentral"
+resource_group_name     = "rg-ebs-fusion-aks-demo"
+aks_node_count          = 1
+aks_node_vm_size        = "Standard_B2s"
+acr_sku                 = "Basic"
+enable_managed_postgres = false
