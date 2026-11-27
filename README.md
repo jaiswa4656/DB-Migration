@@ -66,6 +66,10 @@ DB-Migration/
 │   ├── migrator.py          # 4-tier parallel worker migration & SHA-256 reconciliation engine
 │   └── static/
 │       └── index.html       # Self-contained 4-tab executive dashboard (zero external CDN calls)
+├── infra/
+│   ├── README.md            # Azure AKS Terraform deployment & teardown guide
+│   ├── environments/demo/   # Demo environment root (canadacentral, ACR, AKS, optional Postgres)
+│   └── modules/             # Reusable Terraform modules (networking, acr, aks, postgres)
 ├── k8s/
 │   └── deployment.yaml      # Namespace, Secret template, non-root Deployment, ClusterIP Service, NetworkPolicy
 ├── tests/
@@ -194,17 +198,41 @@ To demonstrate isolated container execution:
 
 ---
 
-## 7. Step 7: Deploy to Client Kubernetes (Zero Vendor Access)
+## 7. Step 7: Provision Azure AKS Infra (Terraform) & Deploy to Kubernetes
 
-[`k8s/deployment.yaml`](k8s/deployment.yaml) provides a production-ready template for the client's AWS EKS, Azure AKS, OCI OKE, or on-premise Kubernetes cluster:
+### 7A. Provision AKS Infrastructure with Terraform (`infra/`)
+The [`infra/`](infra/README.md) folder contains modular Terraform code to spin up a client-controlled **Azure Kubernetes Service (AKS)** environment in `canadacentral` (Canadian data residency):
+- **`modules/networking`:** Resource Group, VNet (`10.20.0.0/16`), AKS subnet (`10.20.1.0/24`), delegated DB subnet (`10.20.2.0/24`), and NSG (`DenyInternetInbound`).
+- **`modules/acr`:** Private Azure Container Registry (`admin_enabled = false`).
+- **`modules/aks`:** AKS cluster with `network_plugin = "azure"` and `network_policy = "azure"` (required so Kubernetes `NetworkPolicy` blocks external egress), Log Analytics, and `AcrPull` RBAC.
+- **`modules/postgres`:** Optional private PostgreSQL Flexible Server (`enable_managed_postgres = true`) with zero public access and Private DNS Zone.
 
-1. Client builds the image and pushes it to their own private registry.
+```powershell
+cd C:\Users\Lenovo\OneDrive\Desktop\9-Aug\DB-Migration\infra\environments\demo
+Copy-Item terraform.tfvars.example terraform.tfvars
+terraform init
+terraform plan -out tfplan
+terraform apply tfplan
+```
+
+Build the image in ACR and connect `kubectl` using the values printed by `terraform output`:
+```powershell
+az acr build --registry <acr_name> --image ebs-fusion-validator:1.0.0 ../..
+az aks get-credentials --resource-group rg-ebs-fusion-aks-demo --name ebsfusiondemo-aks --overwrite-existing
+```
+*(See [`infra/README.md`](infra/README.md) for full details and `terraform destroy` cleanup.)*
+
+### 7B. Deploy Application Manifests to Kubernetes (Zero Vendor Access)
+[`k8s/deployment.yaml`](k8s/deployment.yaml) deploys the validator pod into the client's AKS / EKS / OKE / on-premise cluster:
+
+1. Update the `image:` field in [`k8s/deployment.yaml`](k8s/deployment.yaml) to your private registry (`<acr_login_server>/ebs-fusion-validator:1.0.0`).
 2. Client updates `db-migration-secrets` (`SOURCE_DSN`, `TARGET_DSN`) locally — vendor never sees credentials.
 3. Pod runs as non-root (`runAsNonRoot: true`, `allowPrivilegeEscalation: false`).
 4. `NetworkPolicy` (`zero-external-egress`) blocks all public internet egress and permits traffic **only** to internal CIDR `10.0.0.0/8` ports `5432` (PostgreSQL) / `1521` (Oracle) and cluster DNS (`53`).
 
 ```powershell
 kubectl apply -f k8s/deployment.yaml
+kubectl port-forward -n ebs-fusion-migration svc/migration-validator-svc 8080:80
 ```
 
 ---
