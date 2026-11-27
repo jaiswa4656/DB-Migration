@@ -81,25 +81,25 @@ DB-Migration/
 
 ---
 
-## 4. Baby-Step Setup & Demo Guide
+## 4. Step-by-Step Setup & Demo Guide
 
 ### Prerequisites
 - **For Local Laptop Demo (Fastest):** Python `3.10+` installed.
 - **For Container Demo (Optional):** Docker Desktop installed and running.
 
-### Baby Step 1: Open Terminal in the Project Folder
+### Step 1: Open Terminal in the Project Folder
 ```powershell
 cd C:\Users\Lenovo\OneDrive\Desktop\9-Aug\DB-Migration
 ```
 
-### Baby Step 2: Install Python Packages (Skip if Already Installed)
+### Step 2: Install Python Packages (Skip if Already Installed)
 If setting up on a fresh machine:
 ```powershell
 pip install -r requirements.txt
 ```
 *(Optional virtual environment: `python -m venv .venv` then `.\.venv\Scripts\Activate.ps1` before `pip install`.)*
 
-### Baby Step 3: Run Automated Tests Before the Demo
+### Step 3: Run Automated Tests Before the Demo
 Confirm all 5 test cases pass with zero warnings:
 ```powershell
 python -W error::ResourceWarning -m unittest discover -s tests -v
@@ -111,7 +111,7 @@ Ran 5 tests in ...s
 OK
 ```
 
-### Baby Step 4: Launch the Live Demo Server
+### Step 4: Launch the Live Demo Server
 ```powershell
 python run_demo.py
 ```
@@ -129,7 +129,7 @@ Open your browser to **http://127.0.0.1:8080**.
 
 ---
 
-## 5. Baby Step 5: Exact 20-Minute Client Demo Walkthrough
+## 5. Step 5: Exact 20-Minute Client Demo Walkthrough
 
 Walk through the 4 tabs in the browser from left to right:
 
@@ -172,7 +172,7 @@ Walk through the 4 tabs in the browser from left to right:
 
 ---
 
-## 6. Baby Step 6: Run with Air-Gapped Docker Compose
+## 6. Step 6: Run with Air-Gapped Docker Compose
 
 To demonstrate isolated container execution:
 
@@ -194,7 +194,7 @@ To demonstrate isolated container execution:
 
 ---
 
-## 7. Baby Step 7: Deploy to Client Kubernetes (Zero Vendor Access)
+## 7. Step 7: Deploy to Client Kubernetes (Zero Vendor Access)
 
 [`k8s/deployment.yaml`](k8s/deployment.yaml) provides a production-ready template for the client's AWS EKS, Azure AKS, OCI OKE, or on-premise Kubernetes cluster:
 
